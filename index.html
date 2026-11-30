@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architectures of Computation</title>
+<link rel="artifact-thumbnail" href="img/brookes-cpu.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a scholar's essay-in-progress set like a die-shot plate book: formal, exact, room to breathe.
+   IDEA: the chip floorplan as page: a dark die field, cream ink laid over it, bond pads down the margin.
+   PICTURE: the author's overlay of the Brookes print on a CPU floorplan, viewable in positive and negative.
+   COLOUR and TYPE: die indigo + cream ink, oxide red from the service-manual schematic. Plex Mono titles, Source Serif body.
+   LAYOUT: hero plate, framed reading column with figures, three-column reading sheet, overlay gallery, bibliography. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2e9,#101022);--ink:light-dark(#1b1a2a,#ece6d8);--mute:light-dark(#5d5a68,#a9a5b4);
+--rule:light-dark(#dcd5c6,#2b2a44);--die:#131330;--die2:#0d0d24;--cream:#efe7d6;--creammute:#c9c2d6;
+--ox:#b8322a;--oxl:light-dark(#b8322a,#ff7b6e);--link:light-dark(#2d2a86,#b9b4ff);--card:light-dark(#fffdf8,#17172e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Source Serif 4",Georgia,serif;overflow-x:clip}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--link)}
+h1,h2,h3,h4{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.die{background:var(--die);color:var(--cream);
+background-image:linear-gradient(rgba(239,231,214,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(239,231,214,.06) 1px,transparent 1px);background-size:40px 40px}
+.die a{color:#fff}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(32px,4.4vw,52px);color:#fff}
+.hero .sub{font:500 clamp(17px,1.7vw,21px)/1.35 "IBM Plex Sans",sans-serif;margin:16px 0 28px;color:var(--creammute)}
+.meta{font:14px/1.6 "IBM Plex Sans",sans-serif;color:var(--creammute);border-top:1px solid rgba(239,231,214,.3);padding-top:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px}
+.meta b{font-weight:600;color:#fff}
+.q{font-style:italic;font-size:clamp(19px,2vw,23px);line-height:1.4;color:#fff;margin:28px 0 0}
+.plate{margin:0;border:1px solid rgba(239,231,214,.4);padding:10px;background:var(--die2)}
+.plate .zoom{all:unset;cursor:zoom-in;display:block}
+.plate img{display:block;width:100%;height:auto;transition:filter .6s}
+.plate.neg img{filter:invert(1) hue-rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.plate img{transition:none}}
+.platebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:10px}
+.hcap{font:13px/1.45 "IBM Plex Sans",sans-serif;color:var(--creammute);margin:0;flex:1 1 260px}
+.btn{font:600 14px "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:3px}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--cream);color:var(--die)}
+/* nav */
+nav.scroll{position:relative;z-index:5;background:var(--die2);display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;font:500 14px "IBM Plex Sans",sans-serif;border-top:1px solid rgba(239,231,214,.15)}
+nav.scroll a{flex:none;color:#ddd6e8;text-decoration:none;padding:10px 12px;border-radius:4px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:rgba(255,255,255,.1);color:#fff}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+/* framed reading column: bond-pad rail */
+.paper{padding:clamp(12px,3vw,40px) clamp(6px,2vw,32px)}
+.frame{max-width:1120px;margin:0 auto;background:var(--card);display:grid;grid-template-columns:clamp(40px,7.6%,86px) minmax(0,1fr) clamp(40px,7.6%,86px)}
+.rail{background:#8f8783 url(img/rail-left.jpg) top/100% auto repeat-y}
+.rail.r{background-image:url(img/rail-right.jpg)}
+.doc{max-width:740px;margin:0 auto;width:100%;padding:clamp(28px,4vw,56px) clamp(16px,4vw,40px) 24px}
+.doc h2{font-size:clamp(22px,2.6vw,28px);margin:56px 0 18px}
+.doc h2:first-child{margin-top:0}
+.doc h3{font-size:17px;margin:30px 0 8px}
+.doc p{margin:0 0 1.05em}
+.draft{font:13.5px/1.5 "IBM Plex Sans",sans-serif;color:var(--mute);border-left:3px solid var(--oxl);padding:4px 0 4px 12px;margin:0 0 28px}
+sup a{font:600 11px "IBM Plex Sans",sans-serif;text-decoration:none;padding:0 2px}
+.figs{display:grid;gap:12px;margin:28px 0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.figs.wide{margin-inline:clamp(-110px,-7vw,0px)}
+.fg{margin:0}
+.fg figcaption{font:600 12px "IBM Plex Mono",monospace;color:var(--mute);margin-top:6px}
+.zoom{all:unset;cursor:zoom-in;display:block;width:100%;background:var(--die);border:1px solid var(--rule);aspect-ratio:4/3;overflow:hidden}
+.zoom:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.zoom img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.zoom:hover img{transform:scale(1.03)}
+@media(prefers-reduced-motion:reduce){.zoom img{transition:none}}
+.pull{font:italic clamp(20px,2.2vw,25px)/1.35 "Source Serif 4",serif;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0;margin:30px 0;color:var(--ink)}
+.forms{display:grid;gap:14px;margin:22px 0}
+.forms div{border:1px solid var(--rule);border-left:4px solid var(--die);padding:14px 18px;background:var(--bg)}
+.forms div:nth-child(2){border-left-color:var(--ox)}
+.forms div:nth-child(3){border-left-style:dashed}
+.forms b{font:700 14px "IBM Plex Mono",monospace;display:block;margin-bottom:4px}
+/* memory hierarchy diagram */
+.stack{margin:28px 0;display:grid;gap:6px;font:14px/1.35 "IBM Plex Sans",sans-serif}
+.lvl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-inline:auto;padding:10px 14px;min-width:min(100%,330px);background:var(--die);color:var(--cream);border-radius:2px}
+.lvl b{font:700 13.5px "IBM Plex Mono",monospace;color:#fff}
+.lvl span{color:var(--creammute);font-size:13px;text-align:right}
+.lvl.reg{outline:2px solid var(--ox);outline-offset:2px}
+.axis{display:flex;justify-content:space-between;font:500 12.5px "IBM Plex Mono",monospace;color:var(--mute);margin-top:4px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 28px;font:600 13.5px "IBM Plex Mono",monospace}
+.chain span{border:1px solid var(--ink);padding:6px 10px}
+.chain i{font-style:normal;color:var(--oxl)}
+.notes{font-size:14.5px;line-height:1.55;color:var(--mute);border-top:1px solid var(--rule);margin-top:48px;padding-top:20px}
+.notes ol{padding-left:1.6em;margin:10px 0 0}.notes li{margin-bottom:8px}
+.notes a{overflow-wrap:anywhere}.notes h3{color:var(--ink);margin-top:0}
+/* reading sheet */
+.sheethead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:end;margin-bottom:40px}
+.sheethead h2{font-size:clamp(32px,4.4vw,52px);color:#fff}
+.kick{font:500 14px "IBM Plex Sans",sans-serif;color:var(--creammute);margin-top:10px}
+.sheethead p{margin:0;font:16px/1.6 "IBM Plex Sans",sans-serif;color:#e4def0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.95fr);gap:clamp(18px,2.4vw,36px)}
+.colh{font:700 15px "IBM Plex Mono",monospace;color:#fff;border-bottom:1px solid rgba(239,231,214,.5);padding-bottom:8px;margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.colh i{font-style:normal;width:24px;height:24px;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none}
+.box{border:1px solid rgba(239,231,214,.5);padding:14px 16px;margin-bottom:14px;background:rgba(0,0,0,.2)}
+.box.dash{border-style:dashed}.box.red{border-color:var(--ox);border-width:1px 1px 1px 4px}
+.box h4{font-size:14px;color:#fff;margin-bottom:8px}
+.box .qq{font:italic 15px/1.45 "Source Serif 4",serif;color:#fff;margin:0 0 8px}
+.box .m{font:500 12px/1.5 "IBM Plex Mono",monospace;color:#b7b0cc;margin:0 0 6px}
+.box p{font:13.5px/1.55 "IBM Plex Sans",sans-serif;color:#e4def0;margin:0}
+.box.big h4{font-size:17px}.box.big p{font-size:14.5px}
+.loop{font:italic 15px "Source Serif 4",serif;color:#fff;margin:6px 0 0}
+/* gallery */
+.gal h2{font-size:clamp(32px,4.4vw,52px)}
+.gal .kick{color:var(--mute);margin:10px 0 32px;max-width:62ch}
+.grid{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:repeat(6,minmax(0,1fr))}
+.grid .fg:nth-child(1){grid-column:span 4}.grid .fg:nth-child(2){grid-column:span 2}
+.grid .fg:nth-child(3),.grid .fg:nth-child(4),.grid .fg:nth-child(5){grid-column:span 2}
+.grid .fg:nth-child(6),.grid .fg:nth-child(7){grid-column:span 3}
+.grid .zoom{aspect-ratio:auto;height:clamp(200px,24vw,320px)}
+.grid .fg:nth-child(1) .zoom,.grid .fg:nth-child(2) .zoom{height:clamp(220px,30vw,400px)}
+.grid figcaption{font:13.5px/1.45 "IBM Plex Sans",sans-serif;color:var(--mute);margin-top:8px}
+.grid figcaption b{font:600 12px "IBM Plex Mono",monospace;color:var(--ink);margin-right:6px}
+/* bibliography */
+.bib{max-width:820px;margin:0 auto}
+.bib h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
+.bib details{border-top:1px solid var(--rule);padding:14px 0}
+.bib summary{cursor:pointer;font:700 16px "IBM Plex Mono",monospace;min-height:32px}
+.bib ul{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+.bib li{padding-left:2em;text-indent:-2em;margin-bottom:8px;overflow-wrap:anywhere}
+.bib .tc{font:500 12px "IBM Plex Mono",monospace;color:var(--oxl)}
+footer{font:13px "IBM Plex Mono",monospace;color:var(--creammute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+dialog{border:0;padding:0;max-width:min(96vw,1500px);max-height:94vh;background:#08081a;color:#e8e4f0}
+dialog::backdrop{background:rgba(5,5,18,.88)}
+dialog img{display:block;max-width:min(96vw,1500px);max-height:calc(94vh - 130px);width:auto;height:auto;margin:auto}
+dialog .bar{display:flex;justify-content:flex-end;padding:4px}
+dialog .btn{color:#fff;border:0}
+#lbc{font:14px/1.5 "IBM Plex Sans",sans-serif;padding:10px 16px 14px;max-width:900px;margin:0 auto}
+@media(max-width:900px){
+ .hero .wrap,.sheethead,.cols{grid-template-columns:minmax(0,1fr)}
+ .figs.wide{margin-inline:0}
+ .grid .fg:nth-child(n){grid-column:span 3}
+ .grid .fg:nth-child(1){grid-column:span 6}
+}
+@media(max-width:600px){body{font-size:16px}.frame{grid-template-columns:26px minmax(0,1fr) 26px}.grid .fg:nth-child(n){grid-column:span 6}.lvl{grid-template-columns:minmax(0,1fr)}.lvl span{text-align:left}}
+</style>
+</head>
+<body>
+
+<header class="band die hero">
+ <div class="wrap">
+  <div>
+   <h1>Architectures of Computation</h1>
+   <p class="sub">The slave ship, the CPU, and the forms that theorize them</p>
+   <div class="meta">
+    <span>By</span><b>Katelin Ten, independent researcher</b>
+    <span>Form</span><span>Essay in progress, with overlays</span>
+    <span>Follows</span><span>“Black digitalities: CPU and the Atlantic,” <em>Anti-Theory</em>, July 31, 2026</span>
+   </div>
+   <p class="q">What would a processor look like if it were not built on hierarchy?</p>
+  </div>
+  <figure class="plate" id="plate">
+   <button class="zoom" style="aspect-ratio:auto;border:0;background:none" data-src="img/brookes-cpu.jpg" data-cap="Fig. 1. The Brookes plan of a slave ship (“Description of a Slave Ship,” 1789) in cream ink over a CPU die floorplan. Overlay by Katelin Ten." aria-label="Enlarge figure 1"><img src="img/brookes-cpu.jpg" alt="Engraved deck plan of a slave ship, rows of bodies in white line, laid over a colour photograph of a processor die" width="1800" height="1098"></button>
+   <div class="platebar">
+    <figcaption class="hcap">Fig. 1. The Brookes plan over a CPU floorplan. Overlay by Katelin Ten.</figcaption>
+    <button class="btn" id="neg" aria-pressed="false">View in negative</button>
+   </div>
+  </figure>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#study">The project</a><a href="#forms">The forms are the theory</a><a href="#method">Overlay and negative space</a><a href="#machine">The machine</a><a href="#program">Research program</a><a href="#sheet">How I read it</a><a href="#overlays">Overlays</a><a href="#bibliography">Bibliography</a>
+</nav>
+
+<main>
+<section class="paper">
+ <div class="frame">
+ <div class="rail" aria-hidden="true"></div>
+ <article class="doc">
+  <p class="draft">Working draft, assembled from my notes on the essay. Wording and citations are still being revised.</p>
+
+  <h2 id="study">The project</h2>
+  <p><em>Architectures of Computation</em> reads the Brookes plan of a slave ship beside the floorplan of a central processing unit and asks what their resemblance knows. I began this work in “Black digitalities: CPU and the Atlantic,” an essay on my <em>Anti-Theory</em> blog that traced how logics of control, compartmentalization, and efficiency carry the legacies of slavery and colonialism into hardware and digital infrastructure.<sup><a href="#n1" id="r1">1</a></sup> Here I set aside the oceanic scale of that essay and narrow to the machine: the CPU and the memory hierarchy that feeds it.</p>
+  <p>The essay makes two arguments. The first is epistemological, about computation: Black studies is where the knowledge of what calculation does already lives. The second is ontological, about Blackness, and it is made through form. The Brookes diagram, M. NourbeSe Philip’s <em>Zong!</em>, and Lillian-Yvonne Bertram’s <em>Travesty Generator</em> do not illustrate a thesis that exists elsewhere. The forms are the theory.</p>
+  <p>I write in continuation of Marisa Parham’s theory of digitality, picking up where she leaves off and taking her systems of thinking, operations, and heuristics as the architecture of the essay.<sup><a href="#n2" id="r2">2</a></sup> The project runs in two directions at once: what Black (digital) studies tells us about technology, and how technology can help Black studies find the operational grammar it needs in the digital age.</p>
+  <p class="pull">The black box that emerges from the slave ship is the CPU.</p>
+
+  <h2 id="forms">The forms are the theory</h2>
+  <p>Each form teaches something about the machine, and each is read for a different layer of it. I treat <em>Zong!</em> and <em>Travesty Generator</em> as electronic literature: books that work as springboards for thinking about computation.<sup><a href="#n3" id="r3">3</a></sup></p>
+  <div class="forms">
+   <div><b>The Brookes diagram · architecture</b>The 1789 print is both graphic and diagram: a picture of captive people and a plan for arranging them. Laid over a CPU floorplan, it shows more than a likeness. It shows a system of relationships: compartments, rows, store rooms, and the hierarchy that orders them.<sup><a href="#n4" id="r4">4</a></sup></div>
+   <div><b><em>Zong!</em> · language and code</b>Philip builds <em>Zong!</em> from the legal record of a massacre at sea. I read its pages 176–182, where a printing error laid text over text, as Philip describes in the Notanda, alongside the chain of translation that runs from machine code to assembly to a programming language.<sup><a href="#n5" id="r5">5</a></sup></div>
+   <div><b><em>Travesty Generator</em> · data</b>Bertram’s computational poems carry the essay’s reading of data and databases, in conversation with Black digital studies on Black data. The entry point is breath, “I can’t breathe,” after Kimberly Bain’s work on Black breath. Here breath is metadata.<sup><a href="#n6" id="r6">6</a></sup></div>
+  </div>
+  <p>Breath matters because the Middle Passage recurs as a way of organizing Black life. The work is to recognize that recurrence when it takes a different form: a relation that can be traced across scenes.</p>
+
+  <h2 id="method">Overlay and negative space</h2>
+  <p>My method is the overlay. I lay the Brookes print, pages of <em>Zong!</em>, and photographs of integrated-circuit dies over one another as transparencies, cut them into strips and weave them, print them in negative. The point of the overlays is not that a ship looks like a chip. They make the system of relationships between them visible.</p>
+  <div class="figs wide">
+   <figure class="fg"><button class="zoom" data-src="img/woven-strips.jpg" data-cap="Fig. 3. The Brookes plan and a die photograph cut into vertical strips and interleaved. Overlay by Katelin Ten." aria-label="Enlarge figure 3"><img src="img/woven-strips.jpg" alt="Vertical strips alternating between engraved figures from the ship plan and circuit routing" loading="lazy"></button><figcaption>Fig. 3</figcaption></figure>
+   <figure class="fg"><button class="zoom" data-src="img/brookes-negative.jpg" data-cap="Fig. 4. The Brookes plan in negative, its holds threaded with circuit routing in pink, green, and gold. Overlay by Katelin Ten." aria-label="Enlarge figure 4"><img src="img/brookes-negative.jpg" alt="Ship plan in negative on black, its rows of figures overlaid with coloured circuit traces" loading="lazy"></button><figcaption>Fig. 4</figcaption></figure>
+   <figure class="fg"><button class="zoom" data-src="img/zong-178-179.jpg" data-cap="Fig. 7. M. NourbeSe Philip, Zong!, pp. 178–179, laid over a darkened die strip with bond pads at the margins. Overlay by Katelin Ten." aria-label="Enlarge figure 7"><img src="img/zong-178-179.jpg" alt="Two facing book pages of scattered, overprinted words over a dark circuit pattern with round pads at each edge" loading="lazy"></button><figcaption>Fig. 7</figcaption></figure>
+  </div>
+  <p>The analytic I bring to them is negative space rather than crowding. Readings of the Brookes print usually dwell on its density, on how many bodies the plan can hold. I read for what the architecture leaves open, and what that opening does, across the print, the die, and the overprinted pages of <em>Zong!</em>.</p>
+
+  <h2 id="machine">The machine</h2>
+  <p>This is about computation. The books are springboards; the object is the processor. On a material level the CPU holds nothing. As a rock, it holds and records deep time, the way the earth remembers chattel slavery.</p>
+  <p>The resemblance I see is between the Middle Passage and the computer as a whole, not the processor alone, so the essay follows the CPU out into its memory hierarchy. Registers read to me as the CPU’s local storage, the first rung of a ladder of memory. Without that hierarchy it is hard to know that data has been operated on correctly. Hierarchy is the structuring logic behind the likeness between ship and chip.</p>
+  <div class="stack" role="img" aria-label="Memory hierarchy, from registers inside the CPU down to storage: each level is larger and slower than the one above">
+   <div class="lvl reg" style="width:38%"><b>Registers</b><span>local storage, inside the CPU</span></div>
+   <div class="lvl" style="width:56%"><b>Cache</b><span>beside the processor</span></div>
+   <div class="lvl" style="width:76%"><b>Main memory</b><span>working data</span></div>
+   <div class="lvl" style="width:100%"><b>Storage</b><span>what persists</span></div>
+   <div class="axis"><span>smaller, faster, nearer</span><span>larger, slower, farther</span></div>
+  </div>
+  <p>Code moves through the machine by translation. <em>Zong!</em> teaches me to read that chain as a series of renderings, each one deciding what survives the passage to the next.</p>
+  <div class="chain" aria-label="Translation chain"><span>programming language</span><i>→</i><span>assembly</span><i>→</i><span>machine code</span></div>
+  <p>A talk on energy, materials, and infrastructure, “Rocks, Clouds, and Lightning,” gives me a frame for the CPU’s architecture and for Moore’s law: you don’t change the physics, you change the economics.<sup><a href="#n7" id="r7">7</a></sup> The same talk notes that recycled batteries can work better than the originals. That is the essay’s claim on Black expressive forms: Black expressive practice can analyze and rework computational logic. Liberation, in this essay, looks like cultural production.</p>
+  <div class="figs">
+   <figure class="fg"><button class="zoom" data-src="img/xb2-schematic.jpg" data-cap="Fig. 5. Block diagram “XB-2 MGH-61A Master Gen. Logic” (CPU, address decoder, system ROM and RAM, DAC) printed in red over the lower deck of the Brookes plan. Overlay by Katelin Ten." aria-label="Enlarge figure 5"><img src="img/xb2-schematic.jpg" alt="Red block diagram of a CPU, memory, and address decoder printed over the ship plan" loading="lazy"></button><figcaption>Fig. 5</figcaption></figure>
+   <figure class="fg"><button class="zoom" data-src="img/die-74x14.jpg" data-cap="Fig. 2. Die micrograph of a 74-series ’14 logic chip: input and output cells above a row of bond pads." aria-label="Enlarge figure 2"><img src="img/die-74x14.jpg" alt="Microscope photograph of an integrated circuit edge: logic cells, wiring, and square bond pads with wire bonds" loading="lazy"></button><figcaption>Fig. 2</figcaption></figure>
+  </div>
+  <p>Which leaves the question the essay keeps returning to. If hierarchy is what makes the processor resemble the ship, what would a CPU without hierarchy look like? More organic, perhaps, and less like a slave ship.</p>
+
+  <h2 id="program">Place in my research program</h2>
+  <p>I study Black expressive cultures as technologies and make digital forms that put that knowledge into practice, a critical-making method I developed as a Computational Arts and Humanities fellow with the <a href="https://aadhum.umd.edu/" target="_blank" rel="noopener">African American Digital and Experimental Humanities Initiative (AADHum)</a> at the University of Maryland. <em>Architectures of Computation</em> sits beside my theory of Black computational poetics, where archives work as translational infrastructures, and beside projects that read Black culture as technical knowledge: the <a href="https://katelinten.github.io/CPTimeReviewed/" target="_blank" rel="noopener">CP Time Clock</a>, which treats Black temporality as a cultural algorithm, and <a href="https://katelinten.github.io/BeauticiansCulturalEngineers/" target="_blank" rel="noopener"><em>Black Beauticians Are Cultural Engineers</em></a>, which reads beauty culture as a technoscientific archive.</p>
+
+  <aside class="notes" aria-label="Notes">
+   <h3>Notes</h3>
+   <ol>
+    <li id="n1">Katelin Ten, “Black digitalities: CPU and the Atlantic,” <em>Anti-Theory</em>, July 31, 2026, <a href="https://katelinten.substack.com/" target="_blank" rel="noopener">katelinten.substack.com</a>. <a href="#r1" aria-label="Back to text">↩</a></li>
+    <li id="n2">Marisa Parham, “Process,” <em>Archipelagos</em>, issue 3. <a href="#r2" aria-label="Back to text">↩</a></li>
+    <li id="n3">On physical books as springboards for computation, see the “Bibliocircuitry” piece I am reading for this section; full citation to follow. <a href="#r3" aria-label="Back to text">↩</a></li>
+    <li id="n4">Plymouth Committee of the Society for Effecting the Abolition of the Slave Trade, plan of the slave ship <em>Brooks</em>, 1788; reissued in London as <em>Description of a Slave Ship</em> (James Phillips, 1789). <a href="#r4" aria-label="Back to text">↩</a></li>
+    <li id="n5">M. NourbeSe Philip, <em>Zong!</em> (Wesleyan University Press, 2008), 176–82 and “Notanda.” <a href="#r5" aria-label="Back to text">↩</a></li>
+    <li id="n6">Lillian-Yvonne Bertram, <em>Travesty Generator</em> (Noemi Press, 2019); Kimberly Bain, on Black breath, citation to follow. <a href="#r6" aria-label="Back to text">↩</a></li>
+    <li id="n7">“Rocks, Clouds, and Lightning,” talk transcript; speaker and venue to follow. <a href="#r7" aria-label="Back to text">↩</a></li>
+   </ol>
+  </aside>
+ </article>
+ <div class="rail r" aria-hidden="true"></div>
+ </div>
+</section>
+
+<section class="band die" id="sheet" aria-labelledby="sh">
+ <div class="wrap">
+  <div class="sheethead">
+   <div>
+    <h2 id="sh">How I read it</h2>
+    <div class="kick">Three forms, five ways of reading the machine, two arguments and a question.</div>
+   </div>
+   <p>Each form is read for a layer of the computer. What I learn from the machine returns me to the forms: the circuit runs from Black expressive practice to computation and back.</p>
+  </div>
+  <div class="cols">
+   <div>
+    <div class="colh"><i>1</i>What I read</div>
+    <div class="box"><h4>The Brookes diagram</h4><p class="m">1788–89 · print · graphic and diagram</p><p>The plan of the slave ship <em>Brooks</em>, read beside a CPU floorplan.</p></div>
+    <div class="box red"><h4><em>Zong!</em></h4><p class="m">Philip, 2008 · pp. 176–182 · the overprinted pages</p><p>Language and code.</p></div>
+    <div class="box dash"><h4><em>Travesty Generator</em></h4><p class="m">Bertram, 2019 · computational poetry</p><p>Computational data, and breath as metadata.</p></div>
+    <div class="box"><h4>The machine</h4><p class="m">die photographs · floorplans · block diagrams</p><p>The CPU and its memory hierarchy, at the level of the chip.</p></div>
+   </div>
+   <div>
+    <div class="colh"><i>2</i>What I read for</div>
+    <div class="box"><h4>Hierarchy</h4><p class="qq">What orders the compartments?</p><p>Registers, cache, memory, storage: the structuring logic behind the ship and the chip.</p></div>
+    <div class="box red"><h4>Translation</h4><p class="qq">What survives each rendering?</p><p>Machine code, assembly, programming language, read through <em>Zong!</em>.</p></div>
+    <div class="box dash"><h4>Data and metadata</h4><p class="qq">What describes the record?</p><p>Code separated from data; breath as the metadata of a relation traced across scenes.</p></div>
+    <div class="box"><h4>Negative space</h4><p class="qq">What does the architecture leave open?</p><p>Read across the print, the die, and the page, in place of crowding.</p></div>
+    <div class="box"><h4>Deep time</h4><p class="qq">What does the rock remember?</p><p>The CPU holds nothing; as stone it records, the way the earth remembers chattel slavery.</p></div>
+    <p class="loop">↺ Black expressive practice reworks the logic it reads, and the circuit begins again.</p>
+   </div>
+   <div>
+    <div class="colh"><i>3</i>What it argues</div>
+    <div class="box big"><h4>Epistemological</h4><p>About computation: Black studies is where the knowledge of what calculation does lives.</p></div>
+    <div class="box big"><h4>Ontological</h4><p>About Blackness, made through the forms: the black box that emerges from the slave ship is the CPU.</p></div>
+    <div class="box big dash"><h4>The open question</h4><p>What would a CPU without hierarchy look like?</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band gal" id="overlays" aria-labelledby="ov">
+ <div class="wrap">
+  <h2 id="ov">Overlays</h2>
+  <p class="kick">Transparencies, weavings, and negatives made from the Brookes print, pages of <em>Zong!</em>, a service-manual schematic, and integrated-circuit die photographs.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section class="band" id="bibliography" style="border-top:1px solid var(--rule)">
+ <div class="bib">
+  <h2>Working bibliography</h2>
+  <details open><summary>Forms</summary><ul>
+   <li>Bertram, Lillian-Yvonne. <em>Travesty Generator</em>. Noemi Press, 2019.</li>
+   <li>Philip, M. NourbeSe. <em>Zong!</em> As told to the author by Setaey Adamu Boateng. Wesleyan University Press, 2008.</li>
+   <li>Plymouth Committee of the Society for Effecting the Abolition of the Slave Trade. Plan of the slave ship <em>Brooks</em>. 1788. Reissued as <em>Description of a Slave Ship</em>. London: James Phillips, 1789.</li>
+  </ul></details>
+  <details open><summary>Theory and criticism</summary><ul>
+   <li>Bain, Kimberly. Writing on Black breath. <span class="tc">citation to follow</span></li>
+   <li>Crawford, Kate, and Vladan Joler. <em>Calculating Empires: A Genealogy of Technology and Power, 1500–2025</em>. 2023. <a href="https://calculatingempires.net" target="_blank" rel="noopener">calculatingempires.net</a>.</li>
+   <li>Parham, Marisa. “Process.” <em>Archipelagos</em>, issue 3.</li>
+   <li>“Bibliocircuitry.” On physical books as springboards for computation. <span class="tc">citation to follow</span></li>
+   <li>“Rocks, Clouds, and Lightning.” Talk on energy, materials, and infrastructure. <span class="tc">citation to follow</span></li>
+  </ul></details>
+  <details><summary>My related writing</summary><ul>
+   <li>Ten, Katelin. “Black digitalities: CPU and the Atlantic.” <em>Anti-Theory</em>, July 31, 2026. <a href="https://katelinten.substack.com/" target="_blank" rel="noopener">katelinten.substack.com</a>.</li>
+   <li>Ten, Katelin. <em>Black Beauticians Are Cultural Engineers: Beauty Culture as a Technoscientific Archive</em>. 2026. <a href="https://katelinten.github.io/BeauticiansCulturalEngineers/" target="_blank" rel="noopener">katelinten.github.io/BeauticiansCulturalEngineers</a>.</li>
+   <li>Ten, Katelin. <em>CP Time Clock</em>. <a href="https://katelinten.github.io/CPTimeReviewed/" target="_blank" rel="noopener">katelinten.github.io/CPTimeReviewed</a>.</li>
+  </ul></details>
+ </div>
+</section>
+</main>
+
+<footer class="band die" style="padding-block:28px">
+ <div class="wrap"><span>Architectures of Computation · Katelin Ten · 2026</span><a href="https://katelinten.com" target="_blank" rel="noopener">katelinten.com</a></div>
+</footer>
+
+<dialog id="lb" aria-label="Enlarged figure">
+ <div class="bar"><button class="btn" id="lbx">Close ✕</button></div>
+ <img id="lbi" alt="">
+ <p id="lbc"></p>
+</dialog>
+
+<script>
+{
+const figs=[
+ ["img/brookes-cpu.jpg","Fig. 1","The Brookes plan of a slave ship in cream ink over a CPU die floorplan.","Engraved slave ship deck plan laid over a processor die photograph"],
+ ["img/die-74x14.jpg","Fig. 2","Die micrograph of a 74-series ’14 logic chip: logic cells above a row of bond pads.","Microscope photograph of an integrated circuit edge with bond pads"],
+ ["img/woven-strips.jpg","Fig. 3","The Brookes plan and a die photograph cut into vertical strips and interleaved.","Alternating vertical strips of ship-plan figures and circuit routing"],
+ ["img/brookes-negative.jpg","Fig. 4","The Brookes plan in negative, its holds threaded with circuit routing.","Ship plan in negative on black, overlaid with coloured circuit traces"],
+ ["img/xb2-schematic.jpg","Fig. 5","Block diagram “XB-2 MGH-61A Master Gen. Logic” printed in red over the Brookes lower deck.","Red CPU block diagram over the ship plan"],
+ ["img/zong-bands.jpg","Fig. 6","Zong!, pp. 178–179, set in bands across a die photograph.","Scattered overprinted words in horizontal bands alternating with circuit imagery"],
+ ["img/zong-178-179.jpg","Fig. 7","Zong!, pp. 178–179, over a darkened die strip with bond pads at the margins.","Facing book pages of overprinted words over a dark circuit pattern"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('grid').innerHTML=figs.map(([src,n,cap,alt])=>`<figure class="fg"><button class="zoom" data-src="${src}" data-cap="${esc(n+'. '+cap+' Overlay by Katelin Ten.')}" aria-label="Enlarge ${esc(n)}"><img src="${src}" alt="${esc(alt)}" loading="lazy"></button><figcaption><b>${esc(n)}</b>${esc(cap)}</figcaption></figure>`).join('');
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+let last=null;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button.zoom');if(!b)return;
+ last=b;lbi.src=b.dataset.src;lbi.alt=b.querySelector('img')?.alt||'';lbc.textContent=b.dataset.cap||'';
+ if(lb.showModal)lb.showModal();else lb.setAttribute('open','');
+});
+document.getElementById('lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('close',()=>{if(last)last.focus()});
+const plate=document.getElementById('plate'),neg=document.getElementById('neg');
+neg.addEventListener('click',()=>{const on=plate.classList.toggle('neg');neg.setAttribute('aria-pressed',on);neg.textContent=on?'View in positive':'View in negative'});
+}
+</script>
+</body>
+</html>
